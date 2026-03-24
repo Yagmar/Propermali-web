@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+/* ─── PropErMali — Luxury Light Theme ───────────────────────────────────── */
+
+@theme {
+  --font-serif: var(--font-cormorant);
+  --font-sans:  var(--font-dm-sans);
+
+  /* ── proper-* remappés → light luxury ── */
+  --color-proper-bg:             #F7F8F6;
+  --color-proper-card:           #FFFFFF;
+  --color-proper-gray:           #C8E6C9;
+  --color-proper-text-primary:   #1A2E1B;
+  --color-proper-text-secondary: #4A6349;
+  --color-proper-green:          #2E7D32;
+  --color-proper-gold:           #C9A84C;
+
+  /* ── Palette luxury light ── */
+  --color-lux-bg:           #F7F8F6;
+  --color-lux-surface:      #FFFFFF;
+  --color-lux-surface-2:    #F0F4F0;
+  --color-lux-border:       #C8E6C9;
+  --color-lux-border-soft:  #E8F5E9;
+
+  --color-lux-sidebar:      #1A3A1C;
+  --color-lux-sidebar-2:    #243d26;
+  --color-lux-sidebar-3:    #2e4f30;
+
+  --color-lux-green:        #2E7D32;
+  --color-lux-green-light:  #E8F5E9;
+  --color-lux-green-mid:    #A5D6A7;
+  --color-lux-green-dark:   #1B5E20;
+  --color-lux-green-muted:  #81A882;
+
+  --color-lux-gold:         #C9A84C;
+  --color-lux-gold-light:   #F5E6C0;
+  --color-lux-gold-dark:    #A07830;
+
+  --color-lux-text:         #1A2E1B;
+  --color-lux-text-2:       #4A6349;
+  --color-lux-text-muted:   #8BA88B;
+}
+
+/* ─── Base ───────────────────────────────────────────────────────────────── */
+html, body {
+  background-color: #F7F8F6;
+  color: #1A2E1B;
+}
+
+/* ─── Scrollbar ──────────────────────────────────────────────────────────── */
+::-webkit-scrollbar             { width: 5px; height: 5px; }
+::-webkit-scrollbar-track       { background: #F0F4F0; }
+::-webkit-scrollbar-thumb       { background: #A5D6A7; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #C9A84C; }
+
+/* ─── Animations ─────────────────────────────────────────────────────────── */
+@keyframes shimmer-gold {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: .5; transform: scale(0.8); }
+}
+
+.animate-fade-up { animation: fade-up .4s ease both; }
+
+/* ─── Luxury card (light) ────────────────────────────────────────────────── */
+.luxury-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform .28s ease, box-shadow .28s ease;
+}
+
+.luxury-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    108deg,
+    transparent 30%,
+    rgba(201, 168, 76, .06) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s ease;
+}
+
+.luxury-card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 12px 32px rgba(46, 125, 50, .10),
+    0 2px  8px  rgba(46, 125, 50, .06),
+    0 0 0 1px  rgba(46, 125, 50, .08);
+}
+
+.luxury-card:hover::after {
+  opacity: 1;
+  animation: shimmer-gold 1.8s ease-in-out infinite;
+}
+
+/* ─── Gold gradient border ───────────────────────────────────────────────── */
+.gold-border {
+  position: relative;
+}
+.gold-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(201,168,76,.6), rgba(46,125,50,.3) 50%, rgba(201,168,76,.6));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ─── Sidebar active state ───────────────────────────────────────────────── */
+.nav-active {
+  background: rgba(201, 168, 76, .12);
+  box-shadow: inset 3px 0 0 #C9A84C;
+}
+
+/* ─── Ornament ───────────────────────────────────────────────────────────── */
+.section-ornament {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.section-ornament::before,
+.section-ornament::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #C8E6C9, transparent);
+}
