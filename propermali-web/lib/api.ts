@@ -17,7 +17,10 @@ export interface Agency {
   address?: string
   city: string
   logo_url?: string
-  verification_status: 'PENDING' | 'VERIFIED' | 'REJECTED'
+
+  verification_status?: 'PENDING' | 'VERIFIED' | 'REJECTED'
+  status?: 'PENDING' | 'VERIFIED' | 'REJECTED' | 'SUSPENDED'
+
   is_email_verified: boolean
   rccm_number?: string
   nif_number?: string
@@ -71,14 +74,68 @@ export interface User {
   email: string
   role: string
   profile_image?: string
+  is_banned?: boolean
+  ban_reason?: string | null
   created_at: string
 }
 
 export interface Stats {
-  users: { total: number }
-  agencies: { total: number; pending: number; verified: number; rejected: number }
+  users: { total: number; banned: number }
+  agencies: { total: number; pending: number; verified: number; rejected: number; suspended: number }
   properties: { total: number; pending: number; published: number; rejected: number }
-  bookings: { total: number; pending: number; confirmed: number }
+  bookings: { total: number; pending: number; confirmed: number; cancelled?: number; completed?: number }
+}
+export interface Report {
+  id: string
+  reporter: { id: string; full_name: string; email: string } | null
+  target_type: 'property' | 'agency' | 'user'
+  target_id: string
+  reason: 'fraud' | 'fake_listing' | 'spam' | 'inappropriate' | 'wrong_price' | 'other'
+  description: string | null
+  status: 'pending' | 'reviewed' | 'dismissed'
+  admin_note: string | null
+  created_at: string
+}
+
+export interface RentalBooking {
+  id: string
+  status: 'pending' | 'confirmed' | 'cancelled' | 'completed'
+  payment_status: 'unpaid' | 'paid' | 'refunded'
+  start_date: string
+  end_date: string
+  price_per_day: number
+  total_price: number
+  user: { id: string; full_name: string; email: string }
+  property: {
+    id: string
+    title: string
+    city: string
+    images: { image_url: string; is_main: boolean }[]
+    agency: { name: string } | null
+  }
+  created_at: string
+}
+
+export interface AdminLog {
+  id: string
+  admin_id: string
+  admin_email: string
+  action:
+    | 'agency_verified'
+    | 'agency_rejected'
+    | 'agency_suspended'
+    | 'agency_unsuspended'
+    | 'property_published'
+    | 'property_rejected'
+    | 'user_banned'
+    | 'user_unbanned'
+    | 'report_reviewed'
+    | 'report_dismissed'
+    | 'booking_cancelled'
+  target_type: 'agency' | 'property' | 'user' | 'report' | 'booking' | null
+  target_id: string | null
+  details: Record<string, unknown> | null
+  created_at: string
 }
 
 // ---------------------------------------------------------------------------
@@ -336,7 +393,98 @@ export async function fetchUsers(): Promise<User[]> {
   return Array.isArray(data) ? data : (data.data ?? [])
 }
 
+export async function fetchUser(id: string): Promise<User> {
+  return apiFetch<User>(`/users/${id}`)
+}
+
 // ---------------------------------------------------------------------------
 // Re-export setUser pour le login
 // ---------------------------------------------------------------------------
+
+export async function banUser(id: string, reason: string): Promise<User> {
+  return apiFetch<User>(`/users/${id}/ban`, {
+    method: 'PATCH',
+    body: JSON.stringify({ reason }),
+  })
+}
+
+export async function unbanUser(id: string): Promise<User> {
+  return apiFetch<User>(`/users/${id}/unban`, {
+    method: 'PATCH',
+  })
+}
+
+
+// ---------------------------------------------------------------------------
+// Reports Agencies
+// ---------------------------------------------------------------------------
+export async function suspendAgency(id: string, note: string): Promise<Agency> {
+  return apiFetch<Agency>(`/agencies/${id}/suspend`, {
+    method: 'PATCH',
+    body: JSON.stringify({ note }),
+  })
+}
+
+export async function unsuspendAgency(id: string): Promise<Agency> {
+  return apiFetch<Agency>(`/agencies/${id}/unsuspend`, {
+    method: 'PATCH',
+  })
+}
+
+
+export async function fetchReports(status?: 'pending' | 'reviewed' | 'dismissed'): Promise<Report[]> {
+  const qs = status ? `?status=${status}` : ''
+  const data = await apiFetch<Report[] | { data: Report[] }>(`/reports${qs}`)
+  return Array.isArray(data) ? data : (data.data ?? [])
+}
+// ---------------------------------------------------------------------------
+// Re-export setUser pour le login
+// ---------------------------------------------------------------------------
+
+export async function reviewReport(id: string, note: string): Promise<Report> {
+  return apiFetch<Report>(`/reports/${id}/review`, {
+    method: 'PATCH',
+    body: JSON.stringify({ note }),
+  })
+}
+
+export async function dismissReport(id: string, note: string): Promise<Report> {
+  return apiFetch<Report>(`/reports/${id}/dismiss`, {
+    method: 'PATCH',
+    body: JSON.stringify({ note }),
+  })
+}
+// ---------------------------------------------------------------------------
+// Bookings
+// ---------------------------------------------------------------------------
+
+export async function fetchAdminBookings(
+  status?: 'pending' | 'confirmed' | 'cancelled' | 'completed'
+): Promise<RentalBooking[]> {
+  const qs = status ? `?status=${status}` : ''
+  const data = await apiFetch<RentalBooking[] | { data: RentalBooking[] }>(`/admin/bookings${qs}`)
+  return Array.isArray(data) ? data : (data.data ?? [])
+}
+
+export async function confirmBooking(id: string): Promise<RentalBooking> {
+  return apiFetch<RentalBooking>(`/rental-bookings/${id}/confirm`, {
+    method: 'PATCH',
+  })
+}
+
+export async function cancelBooking(id: string): Promise<RentalBooking> {
+  return apiFetch<RentalBooking>(`/rental-bookings/${id}/cancel`, {
+    method: 'PATCH',
+  })
+}
+
+// ---------------------------------------------------------------------------
+// Admin Logs
+// ---------------------------------------------------------------------------
+export async function fetchAdminLogs(limit = 100): Promise<AdminLog[]> {
+  const data = await apiFetch<AdminLog[] | { data: AdminLog[] }>(`/admin/logs?limit=${limit}`)
+  return Array.isArray(data) ? data : (data.data ?? [])
+}
+
+
 export { setUser }

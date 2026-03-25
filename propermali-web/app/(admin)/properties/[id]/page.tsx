@@ -7,6 +7,11 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { fetchProperty, publishProperty, rejectProperty } from '@/lib/api'
 import { formatFCFA, formatDate, PROPERTY_TYPE_LABELS, LISTING_TYPE_LABELS } from '@/lib/utils/formatters'
+import {
+  WATER_ACCESS_FR,
+  ELECTRICITY_ACCESS_FR,
+  AMENITY_FR,
+} from '@/lib/utils/propertyLabels'
 
 function InfoRow({ label, value }: { label: string; value?: string | number | null }) {
   return (
@@ -205,28 +210,54 @@ export default function PropertyDetailPage({ params }: { params: Promise<{ id: s
         </Section>
 
         {/* Infrastructure */}
-        {(property.water_access || property.electricity_access || (property.amenities?.length ?? 0) > 0) && (
-          <Section title="Infrastructure & équipements">
-            <div className="space-y-4">
-              <dl className="grid grid-cols-2 gap-5">
-                {property.water_access       && <InfoRow label="Accès eau"          value={property.water_access} />}
-                {property.electricity_access && <InfoRow label="Accès électricité"  value={property.electricity_access} />}
-              </dl>
-              {property.amenities && property.amenities.length > 0 && (
-                <div>
-                  <p className="text-xs font-semibold text-proper-text-secondary uppercase tracking-wide mb-2">Équipements</p>
-                  <div className="flex flex-wrap gap-2">
-                    {property.amenities.map((a) => (
-                      <span key={a} className="px-3 py-1 bg-slate-100 text-proper-text-primary text-xs font-medium rounded-full border border-proper-gray">
-                        {a}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </Section>
+{/* Infrastructure */}
+{(
+  (property.water_access && property.water_access !== 'none') ||
+  (property.electricity_access && property.electricity_access !== 'none') ||
+  (property.amenities?.length ?? 0) > 0
+) && (
+  <Section title="Infrastructure & équipements">
+    <div className="space-y-4">
+      <dl className="grid grid-cols-2 gap-5">
+        {property.water_access && property.water_access !== 'none' && (
+          <InfoRow
+            label="Accès eau"
+            value={WATER_ACCESS_FR[property.water_access] ?? property.water_access}
+          />
         )}
+
+        {property.electricity_access && property.electricity_access !== 'none' && (
+          <InfoRow
+            label="Accès électricité"
+            value={
+              ELECTRICITY_ACCESS_FR[property.electricity_access] ??
+              property.electricity_access
+            }
+          />
+        )}
+      </dl>
+
+      {property.amenities && property.amenities.length > 0 && (
+        <div>
+          <p className="text-xs font-semibold text-proper-text-secondary uppercase tracking-wide mb-2">
+            Équipements
+          </p>
+
+          <div className="flex flex-wrap gap-2">
+            {property.amenities.map((a) => (
+              <span
+                key={a}
+                className="px-3 py-1 bg-slate-100 text-proper-text-primary text-xs font-medium rounded-full border border-proper-gray"
+              >
+                {AMENITY_FR[a] ?? a}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  </Section>
+)}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Owner */}
